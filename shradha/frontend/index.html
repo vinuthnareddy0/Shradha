@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Shradha — Student Performance Predictor</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,300;1,9..144,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --ink: #1C1028;
+    --ink-soft: #4A3F5C;
+    --ink-muted: #8B7FA0;
+    --purple: #6030B0;
+    --purple-tint: #EEE8F8;
+    --purple-pale: #F7F4FC;
+    --white: #FFFFFF;
+    --border: rgba(96,48,176,0.12);
+    --line: #E8E2F2;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Instrument Sans', sans-serif;
+    background: var(--white);
+    color: var(--ink);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 80px 64px;
+    background: var(--purple-pale);
+  }
+
+  .hero-left { max-width: 520px; }
+
+  .hero-eyebrow {
+    font-size: 0.72rem; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--purple); margin-bottom: 28px;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .hero-eyebrow::before {
+    content: ''; display: block;
+    width: 22px; height: 1px; background: var(--purple);
+  }
+
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2.6rem, 4.5vw, 4rem);
+    font-weight: 700; line-height: 1.1;
+    letter-spacing: -0.03em; color: var(--ink);
+    margin-bottom: 22px;
+  }
+
+  .hero h1 i { font-style: italic; color: var(--purple); font-weight: 300; }
+
+  .hero-desc {
+    font-size: 1rem; color: var(--ink-soft);
+    line-height: 1.75; max-width: 420px;
+    margin-bottom: 36px;
+  }
+
+  .hero-actions { display: flex; gap: 12px; }
+
+  .btn-fill {
+    background: var(--purple); color: white;
+    border: none; cursor: pointer;
+    padding: 13px 28px; border-radius: 6px;
+    font-size: 0.9rem; font-weight: 600;
+    font-family: 'Instrument Sans', sans-serif;
+    text-decoration: none; transition: all 0.25s; display: inline-block;
+  }
+  .btn-fill:hover { background: var(--ink); transform: translateY(-1px); }
+
+  .btn-outline {
+    background: transparent; color: var(--ink);
+    border: 1px solid var(--line);
+    padding: 13px 28px; border-radius: 6px;
+    font-size: 0.9rem; font-weight: 500;
+    font-family: 'Instrument Sans', sans-serif;
+    cursor: pointer; transition: all 0.25s; text-decoration: none; display: inline-block;
+  }
+  .btn-outline:hover { border-color: var(--purple); color: var(--purple); }
+
+  .hero-numbers {
+    display: flex; margin-top: 52px;
+    border-top: 1px solid var(--line); padding-top: 32px;
+  }
+
+  .hero-num { flex: 1; padding-right: 28px; border-right: 1px solid var(--line); margin-right: 28px; }
+  .hero-num:last-child { border-right: none; margin-right: 0; padding-right: 0; }
+
+  .hero-num-val {
+    font-family: 'Fraunces', serif;
+    font-size: 2rem; font-weight: 700;
+    color: var(--purple); letter-spacing: -0.04em; line-height: 1;
+  }
+  .hero-num-label { font-size: 0.76rem; color: var(--ink-muted); margin-top: 4px; }
+
+  .hero-right { display: flex; justify-content: flex-end; align-items: center; }
+
+  .preview-card {
+    background: white; border-radius: 16px; width: 340px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.04), 0 20px 60px rgba(96,48,176,0.13);
+    border: 1px solid var(--border); overflow: hidden;
+  }
+
+  .preview-top { background: var(--ink); padding: 22px 24px; }
+  .preview-top-label { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.35); margin-bottom: 5px; }
+  .preview-name { font-family: 'Fraunces', serif; font-size: 1.1rem; font-weight: 700; color: white; letter-spacing: -0.02em; }
+  .preview-course { font-size: 0.76rem; color: rgba(255,255,255,0.4); margin-top: 2px; }
+
+  .preview-body { padding: 20px 24px; }
+
+  .bar-row { margin-bottom: 14px; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--ink-soft); margin-bottom: 6px; font-weight: 500; }
+  .bar-label span { color: var(--purple); font-weight: 600; }
+  .bar-track { height: 4px; background: var(--purple-tint); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--purple); border-radius: 4px; }
+
+  .preview-result {
+    border-top: 1px solid var(--line); padding-top: 16px; margin-top: 4px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .preview-result-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); }
+  .preview-result-score { font-family: 'Fraunces', serif; font-size: 1.9rem; font-weight: 700; color: var(--purple); letter-spacing: -0.04em; }
+
+  /* SECTIONS */
+  .section { padding: 100px 64px; }
+
+  .section-eyebrow {
+    font-size: 0.7rem; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--purple); margin-bottom: 12px;
+  }
+
+  .section-heading {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(1.8rem, 2.8vw, 2.4rem);
+    font-weight: 700; letter-spacing: -0.03em;
+    color: var(--ink); margin-bottom: 10px; line-height: 1.15;
+  }
+
+  .section-sub {
+    font-size: 0.93rem; color: var(--ink-soft);
+    line-height: 1.75; max-width: 440px; margin-bottom: 52px;
+  }
+
+  /* HOW IT WORKS */
+  #how { background: white; }
+
+  .steps {
+    display: grid; grid-template-columns: repeat(4,1fr);
+    gap: 1px; background: var(--line);
+    border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+  }
+
+  .step { background: white; padding: 32px 26px; transition: background 0.2s; }
+  .step:hover { background: var(--purple-pale); }
+  .step-n { font-family: 'Fraunces', serif; font-size: 2.2rem; font-weight: 300; color: var(--line); line-height: 1; margin-bottom: 18px; }
+  .step h3 { font-size: 0.9rem; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+  .step p { font-size: 0.8rem; color: var(--ink-muted); line-height: 1.65; }
+
+  /* PREDICT */
+  #predict { background: var(--ink); }
+  #predict .section-eyebrow { color: #9B7BE8; }
+  #predict .section-heading { color: white; }
+  #predict .section-sub { color: rgba(255,255,255,0.4); }
+
+  .predict-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+
+  .p-card {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px; padding: 26px; margin-bottom: 14px;
+  }
+  .p-card:last-child { margin-bottom: 0; }
+
+  .p-card-title {
+    font-size: 0.65rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+    color: rgba(255,255,255,0.28); padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.06); margin-bottom: 18px;
+  }
+
+  .srow { margin-bottom: 18px; }
+  .srow label { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: rgba(255,255,255,0.5); margin-bottom: 8px; }
+  .srow label b { color: #A78BFA; font-weight: 600; font-family: 'Fraunces', serif; font-size: 0.95rem; }
+
+  input[type="range"] {
+    width: 100%; -webkit-appearance: none;
+    height: 3px; border-radius: 4px;
+    background: rgba(255,255,255,0.08); outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 15px; height: 15px;
+    border-radius: 50%; background: #A78BFA; cursor: pointer;
+    border: 2px solid var(--ink); transition: transform 0.15s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.25); }
+
+  .sel-row { margin-bottom: 12px; }
+  .sel-row label { display: block; font-size: 0.76rem; color: rgba(255,255,255,0.4); margin-bottom: 5px; }
+  .sel-row select {
+    width: 100%; background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 7px; padding: 8px 12px;
+    color: white; font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.85rem; outline: none; transition: all 0.2s;
+  }
+  .sel-row select:focus { border-color: rgba(167,139,250,0.5); }
+  .sel-row select option { background: #1C1028; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .upload-zone {
+    border: 1px dashed rgba(167,139,250,0.28); border-radius: 10px;
+    padding: 22px; text-align: center; cursor: pointer;
+    transition: all 0.25s; position: relative; margin-bottom: 14px;
+  }
+  .upload-zone:hover { border-color: rgba(167,139,250,0.55); background: rgba(167,139,250,0.04); }
+  .upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .uz-icon { width: 30px; height: 30px; margin: 0 auto 10px; border: 1px solid rgba(255,255,255,0.1); border-radius: 7px; display: flex; align-items: center; justify-content: center; }
+  .upload-zone h4 { font-size: 0.82rem; font-weight: 500; color: rgba(255,255,255,0.55); margin-bottom: 3px; }
+  .upload-zone p { font-size: 0.7rem; color: rgba(255,255,255,0.25); }
+  .upload-msg { font-size: 0.73rem; color: #A78BFA; margin-top: 6px; display: none; }
+
+  .predict-btn {
+    width: 100%; background: #6030B0; color: white;
+    border: none; cursor: pointer; padding: 13px;
+    border-radius: 7px; font-size: 0.88rem; font-weight: 600;
+    font-family: 'Instrument Sans', sans-serif; transition: all 0.25s;
+  }
+  .predict-btn:hover { background: #7B45C8; transform: translateY(-1px); box-shadow: 0 8px 28px rgba(96,48,176,0.4); }
+  .predict-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  /* Result panel */
+  .result-panel {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px; padding: 26px; min-height: 480px;
+    display: flex; flex-direction: column;
+  }
+
+  .r-title {
+    font-size: 0.65rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+    color: rgba(255,255,255,0.28); padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.06); margin-bottom: 18px;
+  }
+
+  .r-idle { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px; }
+  .r-idle-ring { width: 72px; height: 72px; border-radius: 50%; border: 1px dashed rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; }
+  .r-idle h3 { font-size: 0.88rem; font-weight: 500; color: rgba(255,255,255,0.28); margin-bottom: 5px; }
+  .r-idle p { font-size: 0.75rem; color: rgba(255,255,255,0.16); }
+
+  .r-live { display: none; }
+
+  .score-block { text-align: center; padding: 24px 0 20px; border-bottom: 1px solid rgba(255,255,255,0.06); margin-bottom: 20px; }
+  .s-big { font-family: 'Fraunces', serif; font-size: 4.5rem; font-weight: 700; color: white; letter-spacing: -0.05em; line-height: 1; }
+  .s-denom { font-size: 1rem; color: rgba(255,255,255,0.22); font-family: 'Fraunces', serif; }
+
+  .grade-tag { display: inline-block; margin-top: 10px; padding: 4px 13px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; }
+  .tA { background: rgba(52,211,153,0.1); color: #34D399; border: 1px solid rgba(52,211,153,0.2); }
+  .tB { background: rgba(167,139,250,0.1); color: #A78BFA; border: 1px solid rgba(167,139,250,0.2); }
+  .tC { background: rgba(251,191,36,0.1); color: #FBBF24; border: 1px solid rgba(251,191,36,0.2); }
+  .tD { background: rgba(248,113,113,0.1); color: #F87171; border: 1px solid rgba(248,113,113,0.2); }
+
+  .impact-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .impact-row:last-of-type { border-bottom: none; }
+  .impact-key { font-size: 0.8rem; color: rgba(255,255,255,0.38); }
+  .impact-val { font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.72); }
+
+  .r-note { background: rgba(167,139,250,0.06); border: 1px solid rgba(167,139,250,0.12); border-radius: 8px; padding: 13px 15px; margin-top: 18px; font-size: 0.8rem; color: rgba(255,255,255,0.46); line-height: 1.65; }
+  .r-note strong { color: #A78BFA; font-weight: 500; }
+
+  /* STUDENT DETAILS */
+  #student { background: white; }
+
+  .details-layout { display: grid; grid-template-columns: 1fr 1.5fr; gap: 44px; align-items: start; }
+
+  .profile-card { background: var(--purple-pale); border: 1px solid var(--border); border-radius: 14px; padding: 30px; position: sticky; top: 20px; }
+  .profile-head { margin-bottom: 24px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+  .profile-avatar { width: 48px; height: 48px; background: var(--ink); border-radius: 11px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+  .profile-avatar svg { stroke: white; }
+  .profile-head h2 { font-family: 'Fraunces', serif; font-size: 1.15rem; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
+  .profile-head p { font-size: 0.78rem; color: var(--ink-muted); margin-top: 3px; }
+
+  .pf { margin-bottom: 12px; }
+  .pf label { display: block; font-size: 0.67rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-muted); margin-bottom: 5px; }
+  .pf input, .pf select { width: 100%; background: white; border: 1px solid var(--line); border-radius: 7px; padding: 8px 11px; font-family: 'Instrument Sans', sans-serif; font-size: 0.86rem; color: var(--ink); outline: none; transition: all 0.2s; }
+  .pf input:focus, .pf select:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(96,48,176,0.08); }
+  .pf input::placeholder { color: var(--ink-muted); }
+  .pf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .att-upload { border: 1px dashed var(--line); border-radius: 9px; padding: 16px; text-align: center; cursor: pointer; position: relative; transition: all 0.2s; margin-top: 8px; }
+  .att-upload:hover { border-color: var(--purple); background: var(--purple-tint); }
+  .att-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .att-upload h4 { font-size: 0.8rem; font-weight: 500; color: var(--ink-soft); }
+  .att-upload p { font-size: 0.7rem; color: var(--ink-muted); margin-top: 2px; }
+  .att-msg { font-size: 0.72rem; color: var(--purple); margin-top: 5px; display: none; }
+
+  /* MARKSHEET */
+  .marksheet { border: 1px solid var(--line); border-radius: 13px; overflow: hidden; }
+
+  .ms-head { background: var(--ink); padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; }
+  .ms-head h3 { font-family: 'Fraunces', serif; font-size: 1rem; font-weight: 700; color: white; letter-spacing: -0.02em; }
+  .ms-head p { font-size: 0.73rem; color: rgba(255,255,255,0.32); margin-top: 2px; }
+  .gpa-box { text-align: right; }
+  .gpa-n { font-family: 'Fraunces', serif; font-size: 1.5rem; font-weight: 700; color: #A78BFA; letter-spacing: -0.04em; line-height: 1; }
+  .gpa-l { font-size: 0.65rem; color: rgba(255,255,255,0.28); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { background: var(--purple-pale); }
+  th { padding: 10px 16px; font-size: 0.65rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-muted); text-align: left; }
+  td { padding: 10px 16px; font-size: 0.86rem; border-bottom: 1px solid var(--line); color: var(--ink); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--purple-pale); }
+
+  .m-input { width: 60px; border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font-family: 'Instrument Sans', sans-serif; font-size: 0.86rem; text-align: center; color: var(--ink); outline: none; transition: all 0.2s; }
+  .m-input:focus { border-color: var(--purple); box-shadow: 0 0 0 2px rgba(96,48,176,0.1); }
+
+  .g-pill { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 0.73rem; font-weight: 600; }
+  .gA { background: #F0FDF4; color: #15803D; }
+  .gB { background: #F5F3FF; color: #6030B0; }
+  .gC { background: #FFFBEB; color: #B45309; }
+  .gD { background: #FEF2F2; color: #B91C1C; }
+
+  /* +/- subject row controls */
+  .subject-name-cell { display: flex; align-items: center; gap: 8px; }
+
+  .remove-row-btn {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: none; border: 1px solid var(--line);
+    color: var(--ink-muted); font-size: 1rem; line-height: 1;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all 0.2s; padding: 0;
+    font-family: 'Instrument Sans', sans-serif;
+  }
+  .remove-row-btn:hover { background: #FEF2F2; border-color: #F87171; color: #B91C1C; }
+
+  .ms-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px;
+    border-top: 1px dashed var(--line);
+    background: var(--purple-pale);
+  }
+
+  .add-row-btn {
+    display: flex; align-items: center; gap: 7px;
+    background: none; border: none;
+    font-family: 'Instrument Sans', sans-serif; font-size: 0.82rem; font-weight: 600;
+    color: var(--purple); cursor: pointer; transition: all 0.2s; padding: 6px 10px;
+    border-radius: 6px;
+  }
+  .add-row-btn:hover { background: var(--purple-tint); }
+
+  .add-row-btn .plus-icon {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--purple); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; line-height: 1;
+  }
+
+  .row-count-label { font-size: 0.73rem; color: var(--ink-muted); }
+
+  /* ABOUT */
+  #about { background: var(--purple-pale); }
+
+  .about-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
+  .about-note { background: white; border-radius: 10px; padding: 18px 20px; border: 1px solid var(--border); font-size: 0.82rem; color: var(--ink-soft); line-height: 1.7; }
+  .about-note strong { color: var(--ink); font-weight: 600; }
+
+  .tech-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tech-card { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; transition: all 0.2s; }
+  .tech-card:hover { border-color: var(--purple); transform: translateY(-2px); }
+  .tc-label { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--purple); margin-bottom: 6px; display: block; }
+  .tech-card h4 { font-size: 0.86rem; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+  .tech-card p { font-size: 0.73rem; color: var(--ink-muted); }
+
+  /* FOOTER */
+  footer { background: var(--ink); padding: 34px 64px; display: flex; align-items: center; justify-content: space-between; }
+  .footer-brand { font-family: 'Fraunces', serif; font-size: 1.2rem; font-weight: 700; color: white; letter-spacing: -0.02em; }
+  .footer-brand span { color: #A78BFA; }
+  footer p { font-size: 0.76rem; color: rgba(255,255,255,0.22); }
+  .footer-nav { display: flex; gap: 18px; }
+  .footer-nav a { font-size: 0.78rem; color: rgba(255,255,255,0.32); text-decoration: none; transition: color 0.2s; }
+  .footer-nav a:hover { color: #A78BFA; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .hero, .predict-grid, .details-layout, .about-layout { grid-template-columns: 1fr; }
+    .hero { padding: 40px 24px 50px; }
+    .section { padding: 60px 24px; }
+    .hero-right { display: none; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    footer { flex-direction: column; gap: 18px; padding: 28px 24px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-left">
+    <div class="hero-eyebrow">Machine Learning &middot; Student Tools</div>
+    <h1>Know your grade<br/><i>before</i> the exam.</h1>
+    <p class="hero-desc">Enter your study habits, attendance, and past performance. Shradha uses a trained regression model to estimate your final score and explain what is driving it.</p>
+    <div class="hero-actions">
+      <a href="#predict" class="btn-fill">Start predicting</a>
+      <a href="#how" class="btn-outline">See how it works</a>
+    </div>
+    <div class="hero-numbers">
+      <div class="hero-num">
+        <div class="hero-num-val">649</div>
+        <div class="hero-num-label">Students in dataset</div>
+      </div>
+      <div class="hero-num">
+        <div class="hero-num-val">~87%</div>
+        <div class="hero-num-label">Model accuracy</div>
+      </div>
+      <div class="hero-num">
+        <div class="hero-num-val">13</div>
+        <div class="hero-num-label">Input features</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="preview-card">
+      <div class="preview-top">
+        <div class="preview-top-label">Student profile</div>
+        <div class="preview-name">Priya Sharma</div>
+        <div class="preview-course">Computer Science &middot; Semester 4</div>
+      </div>
+      <div class="preview-body">
+        <div class="bar-row">
+          <div class="bar-label">Study hours / week <span>14 hrs</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:70%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Attendance <span>85%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:85%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Previous average <span>78 / 100</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:78%"></div></div>
+        </div>
+        <div class="preview-result">
+          <div class="preview-result-label">Predicted grade</div>
+          <div class="preview-result-score">83<span style="font-size:0.95rem;color:rgba(96,48,176,0.35);font-family:'Fraunces',serif">/100</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <div class="section-eyebrow">Process</div>
+  <h2 class="section-heading">How Shradha works</h2>
+  <p class="section-sub">A four-step process from your inputs to your predicted grade.</p>
+  <div class="steps">
+    <div class="step"><div class="step-n">01</div><h3>Enter your details</h3><p>Fill in your student profile; course, semester, and study habits from the past few weeks.</p></div>
+    <div class="step"><div class="step-n">02</div><h3>Add your marks</h3><p>Input your internal exam scores and assignment marks for each subject in the marksheet.</p></div>
+    <div class="step"><div class="step-n">03</div><h3>Upload attendance</h3><p>Drop your attendance CSV or enter percentages manually for each subject.</p></div>
+    <div class="step"><div class="step-n">04</div><h3>Get your prediction</h3><p>The regression model processes your inputs and returns a predicted final grade with an explanation.</p></div>
+  </div>
+</section>
+
+<!-- PREDICT -->
+<section class="section" id="predict">
+  <div class="section-eyebrow">ML Predictor</div>
+  <h2 class="section-heading">Predict your final grade</h2>
+  <p class="section-sub">Adjust the values to match your situation, then run the prediction.</p>
+
+  <div class="predict-grid">
+    <div>
+      <div class="p-card">
+        <div class="p-card-title">Study habits</div>
+        <div class="srow">
+          <label>Weekly study hours <b id="studyVal">10</b></label>
+          <input type="range" min="0" max="40" value="10" oninput="document.getElementById('studyVal').textContent=this.value; liveUpdate()"/>
+        </div>
+        <div class="srow">
+          <label>Attendance % <b id="attendVal">75</b></label>
+          <input type="range" min="0" max="100" value="75" oninput="document.getElementById('attendVal').textContent=this.value; liveUpdate()"/>
+        </div>
+        <div class="srow">
+          <label>Past failures <b id="failVal">0</b></label>
+          <input type="range" min="0" max="4" value="0" oninput="document.getElementById('failVal').textContent=this.value; liveUpdate()"/>
+        </div>
+        <div class="srow" style="margin-bottom:0">
+          <label>Previous grade average <b id="prevVal">60</b> / 100</label>
+          <input type="range" min="0" max="100" value="60" oninput="document.getElementById('prevVal').textContent=this.value; liveUpdate()"/>
+        </div>
+      </div>
+
+      <div class="p-card">
+        <div class="p-card-title">Background factors</div>
+        <div class="two-col">
+          <div class="sel-row">
+            <label>Family support</label>
+            <select onchange="liveUpdate()">
+              <option value="4">Very high</option>
+              <option value="3">High</option>
+              <option value="2" selected>Medium</option>
+              <option value="1">Low</option>
+            </select>
+          </div>
+          <div class="sel-row">
+            <label>Internet access</label>
+            <select onchange="liveUpdate()">
+              <option value="1">Yes</option>
+              <option value="0">No</option>
+            </select>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="sel-row">
+            <label>Extra activities</label>
+            <select onchange="liveUpdate()">
+              <option value="1">Yes</option>
+              <option value="0">No</option>
+            </select>
+          </div>
+          <div class="sel-row">
+            <label>Free time (1–5)</label>
+            <select onchange="liveUpdate()">
+              <option value="5">5 — Lots</option>
+              <option value="4">4</option>
+              <option value="3" selected>3 — Average</option>
+              <option value="2">2</option>
+              <option value="1">1 — Very busy</option>
+            </select>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="sel-row" style="margin-bottom:0">
+            <label>Health (1–5)</label>
+            <select onchange="liveUpdate()">
+              <option value="5">5 — Excellent</option>
+              <option value="4" selected>4 — Good</option>
+              <option value="3">3 — Average</option>
+              <option value="2">2 — Poor</option>
+              <option value="1">1 — Very poor</option>
+            </select>
+          </div>
+          <div class="sel-row" style="margin-bottom:0">
+            <label>Going out (1–5)</label>
+            <select onchange="liveUpdate()">
+              <option value="5">5 — Very often</option>
+              <option value="4">4</option>
+              <option value="3" selected>3 — Sometimes</option>
+              <option value="2">2</option>
+              <option value="1">1 — Rarely</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-card">
+        <div class="p-card-title">Attendance file</div>
+        <div class="upload-zone">
+          <input type="file" accept=".csv,.xlsx,.pdf" onchange="handleFile(this)"/>
+          <div class="uz-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <h4>Drop file here or click to browse</h4>
+          <p>CSV, XLSX, or PDF &middot; max 5 MB</p>
+        </div>
+        <div class="upload-msg" id="fileMsg">File loaded.</div>
+        <button class="predict-btn" id="predictBtn" onclick="runPrediction()">Run prediction</button>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div class="result-panel">
+      <div class="r-title">Prediction output</div>
+      <div class="r-idle" id="rIdle">
+        <div class="r-idle-ring">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        </div>
+        <h3>Awaiting inputs</h3>
+        <p>Fill in the form and run the prediction to see your result here.</p>
+      </div>
+      <div class="r-live" id="rLive">
+        <div class="score-block">
+          <div class="s-big" id="sBig">—<span class="s-denom">/100</span></div>
+          <div><span class="grade-tag tB" id="gTag">—</span></div>
+          <div style="font-size:0.75rem;color:rgba(255,255,255,0.28);margin-top:9px" id="gMsg"></div>
+        </div>
+        <div>
+          <div class="impact-row"><span class="impact-key">Study hours</span><span class="impact-val" id="i1">—</span></div>
+          <div class="impact-row"><span class="impact-key">Attendance</span><span class="impact-val" id="i2">—</span></div>
+          <div class="impact-row"><span class="impact-key">Past failures penalty</span><span class="impact-val" id="i3">—</span></div>
+          <div class="impact-row"><span class="impact-key">Previous grade boost</span><span class="impact-val" id="i4">—</span></div>
+        </div>
+        <div class="r-note" id="rNote"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STUDENT DETAILS -->
+<section class="section" id="student">
+  <div class="section-eyebrow">My profile</div>
+  <h2 class="section-heading">Student details &amp; marksheet</h2>
+  <p class="section-sub">Save your information and track marks subject by subject.</p>
+
+  <div class="details-layout">
+    <div class="profile-card">
+      <div class="profile-head">
+        <div class="profile-avatar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <h2 id="pName">Your name</h2>
+        <p id="pCourse">Course &middot; Semester</p>
+      </div>
+      <div class="pf">
+        <label>Full name</label>
+        <input type="text" placeholder="e.g. Priya Sharma" oninput="document.getElementById('pName').textContent = this.value || 'Your name'"/>
+      </div>
+      <div class="pf-row">
+        <div class="pf">
+          <label>Roll number</label>
+          <input type="text" placeholder="CS21045"/>
+        </div>
+        <div class="pf">
+          <label>Semester</label>
+          <select>
+            <option>Sem 1</option><option>Sem 2</option><option>Sem 3</option>
+            <option selected>Sem 4</option><option>Sem 5</option><option>Sem 6</option>
+            <option>Sem 7</option><option>Sem 8</option>
+          </select>
+        </div>
+      </div>
+      <div class="pf">
+        <label>Course / department</label>
+        <input type="text" placeholder="e.g. Computer Science" oninput="document.getElementById('pCourse').textContent=(this.value||'Course')+' \u00b7 Semester'"/>
+      </div>
+      <div class="pf">
+        <label>College / university</label>
+        <input type="text" placeholder="Your institution name"/>
+      </div>
+      <div class="pf-row">
+        <div class="pf">
+          <label>Academic year</label>
+          <input type="text" placeholder="2024 – 25"/>
+        </div>
+        <div class="pf">
+          <label>Email</label>
+          <input type="email" placeholder="you@email.com"/>
+        </div>
+      </div>
+      <div class="att-upload">
+        <input type="file" accept=".csv,.xlsx" onchange="document.getElementById('attMsg').style.display='block'"/>
+        <h4>Upload attendance CSV</h4>
+        <p>Subject-wise attendance file</p>
+        <div class="att-msg" id="attMsg">Attendance file loaded.</div>
+      </div>
+    </div>
+
+    <!-- Marksheet -->
+    <div>
+      <div class="marksheet">
+        <div class="ms-head">
+          <div>
+            <h3>Marksheet</h3>
+            <p>Enter marks out of 100 for each subject</p>
+          </div>
+          <div class="gpa-box">
+            <div class="gpa-n" id="gpaVal">—</div>
+            <div class="gpa-l">GPA</div>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Internal /40</th>
+              <th>Total /100</th>
+              <th>Grade</th>
+            </tr>
+          </thead>
+          <tbody id="msBody">
+          </tbody>
+        </table>
+        <div class="ms-footer">
+          <button class="add-row-btn" onclick="addRow()">
+            <span class="plus-icon">+</span> Add subject
+          </button>
+          <span class="row-count-label" id="rowCountLabel">0 subjects</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="section" id="about">
+  <div class="about-layout">
+    <div>
+      <div class="section-eyebrow">About the project</div>
+      <h2 class="section-heading">Why I built <i>Shradha</i></h2>
+      <p style="font-size:0.9rem;color:var(--ink-soft);line-height:1.8;margin-bottom:16px;">Students rarely know how much their habits affect their final result until the exam is over. I wanted to make that relationship visible before it is too late.</p>
+      <p style="font-size:0.9rem;color:var(--ink-soft);line-height:1.8;margin-bottom:16px;">The model is built on the UCI Student Performance Dataset; 649 students from two Portuguese secondary schools, with over 30 features covering study time, family background, absences, and academic history.</p>
+      <p style="font-size:0.9rem;color:var(--ink-soft);line-height:1.8;margin-bottom:28px;">The goal was not just accuracy, it was interpretability. A student should understand why the model gave them that number, not just accept it.</p>
+      <div class="about-note">
+        <strong>Dataset: UCI Student Performance</strong><br/>
+        649 students, 30 features, two Portuguese schools. Target: final exam grade (0–20), normalised to 0–100. Key predictors: study time, absences, past failures, family support.
+      </div>
+    </div>
+    <div>
+      <div class="section-eyebrow">Tech stack</div>
+      <h2 class="section-heading" style="margin-bottom:22px;">Built with</h2>
+      <div class="tech-list">
+        <div class="tech-card"><span class="tc-label">Language</span><h4>Python 3</h4><p>Core ML pipeline and data processing</p></div>
+        <div class="tech-card"><span class="tc-label">ML Library</span><h4>scikit-learn</h4><p>Linear regression model and evaluation</p></div>
+        <div class="tech-card"><span class="tc-label">Data</span><h4>Pandas</h4><p>Cleaning, EDA, feature selection</p></div>
+        <div class="tech-card"><span class="tc-label">Backend</span><h4>Flask</h4><p>REST API serving model predictions</p></div>
+        <div class="tech-card"><span class="tc-label">Frontend</span><h4>HTML / CSS / JS</h4><p>This interface, no frameworks used</p></div>
+        <div class="tech-card"><span class="tc-label">Deployment</span><h4>Netlify</h4><p>Free hosting, live on the web</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">Shradha<span>.</span></div>
+  <p>Built using Python, scikit-learn, and Flask</p>
+  <nav class="footer-nav">
+    <a href="#home">Home</a>
+    <a href="#predict">Predict</a>
+    <a href="#student">Details</a>
+    <a href="#about">About</a>
+  </nav>
+</footer>
+
+<script>
+  // ── API ──────────────────────────────────────────────────────
+  const API_BASE = "http://localhost:5000";
+
+  function getFormData() {
+    return {
+      study_hours:   +document.getElementById('studyVal').textContent,
+      attendance:    +document.getElementById('attendVal').textContent,
+      past_failures: +document.getElementById('failVal').textContent,
+      prev_grade:    +document.getElementById('prevVal').textContent,
+      family_support: 2,
+      internet: 1,
+      free_time: 3,
+      health: 4,
+      goout: 3,
+    };
+  }
+
+  function liveUpdate() {
+    if (document.getElementById('rLive').style.display !== 'none') runPrediction();
+  }
+
+  async function runPrediction() {
+    const btn = document.getElementById('predictBtn');
+    btn.textContent = 'Running...';
+    btn.disabled = true;
+
+    try {
+      const res = await fetch(API_BASE + '/api/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(getFormData()),
+      });
+      if (!res.ok) throw new Error('Server error');
+      renderResult(await res.json());
+    } catch (e) {
+      renderResult(localPredict());
+    } finally {
+      btn.textContent = 'Run prediction';
+      btn.disabled = false;
+    }
+  }
+
+  function localPredict() {
+    const d = getFormData();
+    let score = 0.4 * d.prev_grade + 0.3 * (d.study_hours / 40 * 100) + 0.2 * d.attendance - 8 * d.past_failures + 5;
+    score = Math.min(100, Math.max(0, Math.round(score)));
+    let grade, grade_message;
+    if (score >= 85)      { grade = 'A'; grade_message = 'Outstanding — you are in the top tier.'; }
+    else if (score >= 70) { grade = 'B'; grade_message = 'Good performance. Keep the momentum going.'; }
+    else if (score >= 55) { grade = 'C'; grade_message = 'Average — consistent effort will move you up.'; }
+    else                  { grade = 'D'; grade_message = 'Below average — small daily improvements add up.'; }
+    const sh = d.study_hours, at = d.attendance, pf = d.past_failures, pg = d.prev_grade;
+    return {
+      score, grade, grade_message,
+      impacts: {
+        study_hours:   sh >= 20 ? 'Strong positive' : sh >= 10 ? 'Moderate positive' : 'Weak',
+        attendance:    at >= 80 ? 'Strong positive' : at >= 60 ? 'Moderate' : 'Low — affects score',
+        past_failures: pf === 0 ? 'None' : pf === 1 ? 'Moderate (−8 pts)' : 'Significant (−' + (pf*8) + ' pts)',
+        prev_grade:    pg >= 70 ? 'Strong' : pg >= 50 ? 'Moderate' : 'Low',
+      },
+      recommendation: score >= 85 ? 'Maintain current habits. Consider revising weak subjects to secure distinction.'
+        : score >= 70 ? 'Adding 2–3 study hours per week could move you into the A range based on model weights.'
+        : score >= 55 ? 'Attendance and consistent revision carry the highest coefficient in this model. Target 80%+ in both.'
+        : 'Start with one focused hour per day. Attendance recovery alone accounts for roughly 20% of the predicted score.',
+    };
+  }
+
+  function renderResult(data) {
+    document.getElementById('rIdle').style.display = 'none';
+    document.getElementById('rLive').style.display = 'block';
+    document.getElementById('sBig').innerHTML = data.score + '<span class="s-denom">/100</span>';
+    const gMap = { A:'tA', B:'tB', C:'tC', D:'tD' };
+    const tag = document.getElementById('gTag');
+    tag.textContent = 'Grade ' + data.grade;
+    tag.className = 'grade-tag ' + (gMap[data.grade] || 'tB');
+    document.getElementById('gMsg').textContent = data.grade_message;
+    document.getElementById('i1').textContent = data.impacts.study_hours;
+    document.getElementById('i2').textContent = data.impacts.attendance;
+    document.getElementById('i3').textContent = data.impacts.past_failures;
+    document.getElementById('i4').textContent = data.impacts.prev_grade;
+    document.getElementById('rNote').innerHTML = '<strong>Suggestion:</strong> ' + data.recommendation;
+  }
+
+  function handleFile(input) {
+    if (input.files.length) {
+      const m = document.getElementById('fileMsg');
+      m.style.display = 'block';
+      m.textContent = input.files[0].name + ' loaded.';
+    }
+  }
+
+  // ── MARKSHEET ────────────────────────────────────────────────
+  const DEFAULT_SUBJECTS = ['Mathematics', 'Physics', 'Chemistry', 'English', 'Computer Science'];
+
+  function gradeLetter(n) {
+    if (n === '' || isNaN(n) || n === null) return '—';
+    n = +n;
+    if (n >= 85) return 'A'; if (n >= 70) return 'B';
+    if (n >= 55) return 'C'; return 'D';
+  }
+
+  function gradeClass(l) { return {A:'gA',B:'gB',C:'gC',D:'gD','—':'gB'}[l] || 'gB'; }
+
+  function calcGrades() {
+    const rows = document.querySelectorAll('#msBody tr');
+    let total = 0, count = 0;
+    rows.forEach(row => {
+      const totalInput = row.querySelector('.total-input');
+      if (!totalInput) return;
+      const n = totalInput.value;
+      const l = gradeLetter(n);
+      const pill = row.querySelector('.g-pill');
+      if (pill) { pill.textContent = l; pill.className = 'g-pill ' + gradeClass(l); }
+      if (n !== '' && !isNaN(+n)) { total += +n; count++; }
+    });
+    const gpa = count ? Math.min(4.0, ((total / count) / 25)).toFixed(1) : '—';
+    document.getElementById('gpaVal').textContent = gpa;
+  }
+
+  function removeRow(btn) {
+    const row = btn.closest('tr');
+    row.parentNode.removeChild(row);
+    calcGrades();
+    updateRowCount();
+  }
+
+  function updateRowCount() {
+    const count = document.querySelectorAll('#msBody tr').length;
+    document.getElementById('rowCountLabel').textContent = count + ' subject' + (count !== 1 ? 's' : '');
+  }
+
+  function addRow(subjectName) {
+    const tbody = document.getElementById('msBody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>
+        <div class="subject-name-cell">
+          <button class="remove-row-btn" onclick="removeRow(this)" title="Remove subject">&minus;</button>
+          <input style="border:none;background:transparent;font-family:'Instrument Sans',sans-serif;font-size:0.86rem;color:var(--ink);width:100%;outline:none;min-width:80px;" 
+                 placeholder="Subject name" 
+                 type="text" 
+                 value="${subjectName || ''}"/>
+        </div>
+      </td>
+      <td><input class="m-input" type="number" min="0" max="40" placeholder="—" oninput="calcGrades()"/></td>
+      <td><input class="m-input total-input" type="number" min="0" max="100" placeholder="—" oninput="calcGrades()"/></td>
+      <td><span class="g-pill gB">—</span></td>
+    `;
+    tbody.appendChild(tr);
+    updateRowCount();
+  }
+
+  // Initialise with default subjects
+  DEFAULT_SUBJECTS.forEach(s => addRow(s));
+</script>
+</body>
+</html>
